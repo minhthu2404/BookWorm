@@ -14,16 +14,11 @@ app.use(cors());
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
-app.use("/api/users", usersRouter);
-app.use("/api/books", bookRouter);
-app.use("/api/auth", authRouter);
-app.use("/api/ledgers", ledgerRouter);
-app.use("/api/cart", cartRouter);
-app.use("/api/requests", requestRouter);
-
 app.use(async (req, res, next) => {
     try {
-        await MongoDB.connect(config.db.uri);
+        if (!MongoDB.client) {
+            await MongoDB.connect(config.db.uri);
+        }
         next();
     } catch (error) {
         console.error("Không thể kết nối đến MongoDB:", error);
@@ -34,6 +29,13 @@ app.use(async (req, res, next) => {
         });
     }
 });
+
+app.use("/api/users", usersRouter);
+app.use("/api/books", bookRouter);
+app.use("/api/auth", authRouter);
+app.use("/api/ledgers", ledgerRouter);
+app.use("/api/cart", cartRouter);
+app.use("/api/requests", requestRouter);
 
 app.get("/api/health", async (req, res) => {
     try {
